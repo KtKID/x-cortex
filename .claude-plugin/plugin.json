@@ -1,0 +1,16 @@
+{
+  "name": "x-cortex",
+  "description": "Session experience preservation plugin — auto-saves key context before compression, continuously observes tool usage, and injects session state on restart",
+  "version": "0.1.0",
+  "author": {
+    "name": "kid"
+  },
+  "license": "MIT",
+  "keywords": [
+    "session",
+    "context-preservation",
+    "continuous-learning",
+    "observations",
+    "experience"
+  ]
+}

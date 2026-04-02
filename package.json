@@ -1,0 +1,16 @@
+{
+  "name": "x-cortex",
+  "version": "0.1.0",
+  "description": "Session experience preservation plugin for Claude Code — auto-saves key context before compression, continuously observes tool usage, and injects session state on restart.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "claude-code",
+    "plugin",
+    "session",
+    "context-preservation",
+    "continuous-learning"
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "Default configuration for x-cortex. Copy to config.json and modify as needed. Environment variables take precedence over this file.",
+  "dataDir": "~/.claude/x-cortex-data",
+  "enableAgent": false,
+  "agentSchedule": "manual",
+  "logLevel": "info",
+  "maxObservationFileMB": 10,
+  "observationRetentionDays": 30,
+  "sessionStateMaxAgeDays": 7,
+  "observationTruncateChars": 5000,
+  "hookProfile": "standard"
+}
