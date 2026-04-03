@@ -1,31 +1,39 @@
 # x-cortex v0.1.0
 
-> Claude Code 会话经验保鲜插件
+> Claude Code 会话黑匣子 — 全量观测 + 压缩保护
 
-自动记录每次工具调用，在上下文压缩前生成结构化快照，新会话启动时自动注入——确保压缩后不丢失决策、错误和进度。
+记录每次工具调用，在上下文压缩前生成结构化快照，新会话启动时自动注入——确保压缩后不丢失决策、错误和进度。
+
+## 与 Auto Memory 的关系
+
+Claude Code 内置了 [Auto Memory](https://code.claude.com/docs/en/memory)（v2.1.59+），会自动将 Claude 认为有价值的经验写入 `~/.claude/projects/<project>/memory/`。**建议开启 Auto Memory 来沉淀经验和模式。**
+
+x-cortex 解决的是 Auto Memory 覆盖不到的问题：
+
+| | Auto Memory | x-cortex |
+|---|---|---|
+| **记录什么** | Claude 认为值得记住的高层总结 | 每一次工具调用的原始数据 |
+| **压缩保护** | CLAUDE.md 在 compact 后重新加载，但会话临时状态会丢 | PreCompact hook 在压缩前保存完整状态快照 |
+| **会话恢复** | MEMORY.md 加载已有经验 | SessionStart 注入上次快照（文件列表、错误、命令、决策） |
+| **可回溯** | 无原始数据，只有总结 | observations.jsonl 保留全量记录，可事后分析 |
+
+**简单说**：Auto Memory 是 Claude 的"笔记本"，x-cortex 是"行车记录仪"。两者互补，建议同时使用。
 
 ## 安装
 
 **前提**：Node.js >= 18、Claude Code CLI、Git
 
-### 方式一：本地 marketplace（推荐）
+### 方式一：从 GitHub 安装（推荐）
 
 ```bash
-# 注册本地 marketplace
-claude plugin marketplace add ~/.claude/plugins/x-cortex/.claude-plugin/marketplace.json
-
-# 安装到用户级别
-claude plugin install x-cortex@x-local --scope user
+git clone https://github.com/KtKID/x-cortex.git ~/.claude/plugins/x-cortex
 ```
 
-### 方式二：手动放置
+### 方式二：本地 marketplace
 
 ```bash
-# 1. 复制插件到 plugins 目录
-cp -r x-cortex ~/.claude/plugins/x-cortex
-
-# 2. 在 ~/.claude/settings.json 中添加
-#    "enabledPlugins": { "x-cortex": true }
+claude plugin marketplace add ~/.claude/plugins/x-cortex/.claude-plugin/marketplace.json
+claude plugin install x-cortex@x-local --scope user
 ```
 
 ### 验证安装
@@ -221,35 +229,20 @@ export XCORTEX_AGENT_SCHEDULE=interval:5m
 
 ---
 
-## /x-learn 指令（经验提炼）
+## 经验提炼
 
-手动触发，从当前项目的 observations 和错误记录中提炼有价值的经验模式，写入 Claude 内置 memory 系统。
+**推荐使用 Claude Code 内置的 [Auto Memory](https://code.claude.com/docs/en/memory)** 来自动沉淀经验——它会在你纠正 Claude 或表达偏好时自动学习，无需手动操作。使用 `/memory` 命令可以查看和管理已保存的经验。
+
+如果你需要从 observations.jsonl 的原始数据中手动提炼模式，x-cortex 附带了 `/x-learn` skill 作为可选工具：
 
 ```bash
 # 在 Claude Code 会话中使用
 /x-learn
 ```
 
-**做了什么**：
-1. 读取当前项目最近 200 条 observations + 最近 7 天的 brain/errors/
-2. 读取现有 memory，避免重复写入
-3. 用当前会话 Claude 分析，提炼错误模式、解决方案、项目经验
-4. 展示结果并等待用户确认
-5. 写入 `~/.claude/projects/<project>/memory/` 对应文件
+它会读取最近 200 条 observations + 近 7 天的错误记录，用当前会话 Claude 分析后写入 memory。详见 `skills/x-learn/SKILL.md`。
 
-**零额外成本**——使用当前会话的 Claude 分析，不调用额外 API。
-
-**数据源要求**：
-- x-cortex observations.jsonl（必须，至少 20 条）
-- session-memory brain/errors/（可选，不存在则跳过）
-
-**提取维度**：
-| 类型 | 说明 | Memory type |
-|------|------|-------------|
-| 重复错误模式 | 同类错误出现 2+ 次 | feedback |
-| 成功解决方案 | 非显而易见的修复方法 | feedback |
-| 项目特有经验 | 代码无法推导的背景知识 | project |
-| 外部资源指针 | 有用的文档、工具位置 | reference |
+> 注意：大多数场景下 Auto Memory 已经足够，/x-learn 适合需要从大量原始数据中批量提炼的场景。
 
 ---
 
