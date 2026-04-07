@@ -23,17 +23,19 @@ x-cortex 解决的是 Auto Memory 覆盖不到的问题：
 
 **前提**：Node.js >= 18、Claude Code CLI、Git
 
-### 方式一：从 GitHub 安装（推荐）
+### 安装
 
 ```bash
+# 1. 克隆或复制项目到 plugins 目录
 git clone https://github.com/KtKID/x-cortex.git ~/.claude/plugins/x-cortex
-```
+# 或本地开发：cp -r /path/to/x-cortex ~/.claude/plugins/x-cortex
 
-### 方式二：本地 marketplace
+# 2. 进入插件目录，注册本地 marketplace
+cd ~/.claude/plugins/x-cortex
+claude plugin marketplace add ./.claude-plugin/marketplace.json
 
-```bash
-claude plugin marketplace add ~/.claude/plugins/x-cortex/.claude-plugin/marketplace.json
-claude plugin install x-cortex@x-local --scope user
+# 3. 安装插件
+claude plugin install x-cortex@x-cortex --scope user
 ```
 
 ### 验证安装
